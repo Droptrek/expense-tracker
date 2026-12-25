@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Графики расходов</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+</head>
+<body>
+<div class="container">
+
+    <div class="topbar">
+        <h1>Анализ расходов по датам</h1>
+        <a href="/expenses" class="btn btn-ghost">← Вернуться к списку</a>
+    </div>
+
+    <div class="card">
+        <h2 class="card-title">Настройки графика</h2>
+        <form method="get" action="/expenses/charts" style="display: flex; flex-direction: column; gap: 15px;">
+            <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                <div class="field" style="flex: 1; min-width: 150px;">
+                    <label for="category">Категория</label>
+                    <input id="category" name="category" type="text" placeholder="Например, Еда" th:value="${category}">
+                </div>
+                <div class="field" style="flex: 1; min-width: 130px;">
+                    <label for="from">С даты</label>
+                    <input id="from" name="from" type="date" th:value="${from}">
+                </div>
+                <div class="field" style="flex: 1; min-width: 130px;">
+                    <label for="to">По дату</label>
+                    <input id="to" name="to" type="date" th:value="${to}">
+                </div>
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button type="submit" class="btn btn-primary" style="flex: 1;">Построить график</button>
+                <a href="/expenses/charts?reset=true" class="btn btn-ghost" style="flex: 1;">Сбросить</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="card" style="margin-top: 20px;">
+        <canvas id="expensesChart" style="max-height: 500px;"></canvas>
+        <div th:if="${#lists.isEmpty(chartLabels)}" style="text-align: center; color: #777; margin-top: 20px;">
+            За выбранный период (или по выбранной категории) расходов нет. Измените фильтры.
+        </div>
+    </div>
+
+</div>
+
+<script th:inline="javascript">
+    const labels = /*[[${chartLabels}]]*/ [];
+    const data = /*[[${chartValues}]]*/ [];
+
+    if (typeof Chart !== 'undefined' && labels.length > 0) {
+        new Chart(document.getElementById('expensesChart'), {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Расходы (₽)',
+                    data: data,
+                    backgroundColor: '#4f46e5',
+                    borderRadius: 6,
+                    barPercentage: 0.7
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    title: {
+                        display: true,
+                        text: 'Динамика расходов по дням',
+                        font: { size: 18 }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: { display: true, text: 'Сумма (₽)' }
+                    },
+                    x: {
+                        title: { display: true, text: 'Дата' }
+                    }
+                }
+            }
+        });
+    }
+</script>
+</body>
+</html>

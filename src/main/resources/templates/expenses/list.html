@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Мои расходы</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="container">
+
+    <div class="topbar">
+        <div>
+            <h1>Мои расходы</h1>
+            <p class="subtitle">Вы вошли как: <strong sec:authentication="name">username</strong></p>
+        </div>
+
+        <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+            <a href="/profile" class="btn btn-ghost">Профиль</a>
+            <form th:action="@{/logout}" method="post" style="margin: 0;">
+                <button type="submit" class="btn btn-danger">Выйти</button>
+            </form>
+            <a href="/expenses/new" class="btn btn-primary">+ Добавить расход</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: stretch; gap: 30px; flex-wrap: wrap;">
+
+            <form method="get" action="/expenses" style="flex: 2; display: flex; flex-direction: column; gap: 15px; min-width: 300px;">
+                <!-- Фильтры -->
+                <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                    <div class="field" style="flex: 1; min-width: 120px;">
+                        <label for="category">Категория</label>
+                        <input id="category" name="category" type="text" placeholder="Например, Еда" th:value="${category}" style="width: 100%;">
+                    </div>
+                    <div class="field" style="flex: 1; min-width: 120px;">
+                        <label for="from">С даты</label>
+                        <input id="from" name="from" type="date" th:value="${from}" style="width: 100%;">
+                    </div>
+                    <div class="field" style="flex: 1; min-width: 120px;">
+                        <label for="to">По дату</label>
+                        <input id="to" name="to" type="date" th:value="${to}" style="width: 100%;">
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 15px; align-items: flex-end;">
+                    <div class="field" style="flex: 1;">
+                        <label for="sort">Сортировка</label>
+                        <select id="sort" name="sort" style="width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; font-family: inherit; font-size: 14px;">
+                            <option value="date_desc" th:selected="${sort == 'date_desc'}">Сначала новые (по дате)</option>
+                            <option value="date_asc" th:selected="${sort == 'date_asc'}">Сначала старые (по дате)</option>
+                            <option value="desc_asc" th:selected="${sort == 'desc_asc'}">По описанию (А-Я)</option>
+                            <option value="desc_desc" th:selected="${sort == 'desc_desc'}">По описанию (Я-А)</option>
+                            <option value="cat_asc" th:selected="${sort == 'cat_asc'}">По категории (А-Я)</option>
+                            <option value="cat_desc" th:selected="${sort == 'cat_desc'}">По категории (Я-А)</option>
+                            <option value="amount_desc" th:selected="${sort == 'amount_desc'}">По сумме (убывание)</option>
+                            <option value="amount_asc" th:selected="${sort == 'amount_asc'}">По сумме (возрастание)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 10px;">
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">Применить</button>
+                    <!-- ДОБАВИЛИ ?reset=true -->
+                    <a href="/expenses?reset=true" class="btn btn-ghost" style="flex: 1;">Сбросить</a>
+                </div>
+            </form>
+
+            <div style="flex: 1; display: flex; flex-direction: column; gap: 10px; min-width: 200px; justify-content: center;">
+                <a href="/expenses/charts" class="btn btn-primary" style="background: #10b981;">📊 Посмотреть графики</a>
+                <a href="/expenses/export" class="btn btn-ghost">Скачать Excel ⬇</a>
+                <form th:action="@{/expenses/import}" method="post" enctype="multipart/form-data" id="importForm" style="margin: 0;">
+                    <input type="file" name="file" id="fileInput" accept=".xlsx" style="display: none;" onchange="document.getElementById('importForm').submit();">
+                    <label for="fileInput" class="btn btn-ghost" style="cursor: pointer; margin: 0; width: 100%;">Импорт Excel ⬆</label>
+                </form>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="card">
+        <table>
+            <thead>
+            <tr>
+                <th style="width: 40px;">№</th>
+                <th style="width: 110px;">Дата</th>
+                <th style="text-align: left;">Описание</th>
+                <th style="width: 140px; text-align: left;">Категория</th>
+                <th style="width: 130px; text-align: right;">Сумма, <span th:text="${currencySymbol}">₽</span></th>
+                <th style="width: 200px;"></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="expense, stat : ${expenses}">
+                <td th:text="${stat.index + 1}">1</td>
+                <td th:text="${#temporals.format(expense.date, 'dd.MM.yyyy')}">08.10.2026</td>
+                <td style="text-align: left;" th:text="${expense.description}">Описание</td>
+                <td style="text-align: left;" th:text="${expense.category}">Еда</td>
+                <td class="amount" th:text="${#numbers.formatDecimal(expense.amount, 1, 'COMMA', 2, 'POINT')}">0,00</td>
+                <td class="actions">
+                    <a th:href="@{/expenses/edit/{id}(id=${expense.id})}" class="btn btn-ghost btn-sm">Редактировать</a>
+                    <form th:action="@{/expenses/delete/{id}(id=${expense.id})}" method="post" onsubmit="return confirm('Удалить?');" style="display:inline">
+                        <button type="submit" class="btn btn-danger btn-sm">Удалить</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${expenses.isEmpty()}">
+                <td colspan="6" class="empty">Расходов пока нет. Добавьте первый!</td>
+            </tr>
+            </tbody>
+            <tfoot th:if="${!expenses.isEmpty()}">
+            <tr>
+                <td colspan="4">Итого</td>
+                <td class="amount" th:text="${#numbers.formatDecimal(total, 1, 'COMMA', 2, 'POINT')}">0,00</td>
+                <td></td>
+            </tr>
+            </tfoot>
+        </table>
+    </div>
+
+</div>
+</body>
+</html>

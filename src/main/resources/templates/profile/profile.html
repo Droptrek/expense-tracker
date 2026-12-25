@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Личный кабинет</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="container" style="max-width: 600px;">
+
+    <div class="topbar">
+        <h1>Личный кабинет</h1>
+        <a href="/expenses" class="btn btn-ghost">← К расходам</a>
+    </div>
+
+    <div th:if="${success}" class="card" style="color: green; font-weight: bold; padding: 15px;" th:text="${success}"></div>
+    <div th:if="${error}" class="card error-msg" style="padding: 15px;" th:text="${error}"></div>
+
+    <div class="card">
+        <h2 class="card-title">Смена логина</h2>
+        <p style="color: var(--text-muted); font-size: 14px;">Текущий логин: <strong th:text="${username}">username</strong><br>Если вы измените логин, вам придется войти в систему заново.</p>
+
+        <form th:action="@{/profile/change-username}" method="post">
+            <div class="form-row">
+                <label>Новый логин</label>
+                <input type="text" name="newUsername" required placeholder="Введите новый логин">
+            </div>
+            <button type="submit" class="btn btn-primary">Сменить логин</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2 class="card-title">Смена пароля</h2>
+        <form th:action="@{/profile/change-password}" method="post">
+            <div class="form-row">
+                <label>Новый пароль</label>
+                <input type="password" name="newPassword" required placeholder="Введите новый пароль">
+            </div>
+            <button type="submit" class="btn btn-primary">Сменить пароль</button>
+        </form>
+    </div>
+
+    <!-- Обычный стиль, никакого красного фона -->
+    <div class="card">
+        <h2 class="card-title">Удаление аккаунта</h2>
+        <p style="color: var(--text-muted); font-size: 14px;">
+            Внимание! Это действие <strong>безвозвратно</strong> удалит ваш профиль и все ваши расходы из базы данных.
+        </p>
+        <form th:action="@{/profile/delete}" method="post"
+              onsubmit="return confirm('Вы уверены, что хотите навсегда удалить аккаунт и все данные?');">
+            <button type="submit" class="btn btn-danger">Удалить мой аккаунт</button>
+        </form>
+    </div>
+
+</div>
+</body>
+</html>
